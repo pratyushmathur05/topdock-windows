@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "TopDock Companion",
+  "version": "0.1.0",
+  "description": "Manifest V3 companion extension for TopDock for Windows.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["tabs"],
+  "content_scripts": [
+    {
+      "matches": ["https://open.spotify.com/*"],
+      "js": ["spotify-content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

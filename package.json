@@ -1,0 +1,65 @@
+{
+  "name": "topdock",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TopDock for Windows — floating macOS-inspired desktop dock with Chrome tab switcher and Spotify Web controls",
+  "main": "src/main/index.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/shared/**/*.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
+    "pack:win": "electron-builder --win portable --x64",
+    "pack:extension": "node scripts/build-release.js",
+    "build:release": "npm run pack:win && npm run pack:extension"
+  },
+  "build": {
+    "appId": "com.topdock.windows",
+    "productName": "TopDock",
+    "directories": {
+      "output": "release"
+    },
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "src/**/*",
+      "assets/tray-icon.png",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "chrome-extension",
+        "to": "chrome-extension",
+        "filter": [
+          "manifest.json",
+          "background.js",
+          "spotify-content.js"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "TopDock-${version}-portable.exe"
+    }
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}
