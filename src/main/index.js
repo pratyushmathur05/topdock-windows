@@ -12,7 +12,7 @@ const {
   OVERLAY_LEVEL,
   SETTINGS_FILENAME,
 } = require('../shared/constants');
-const { computeDockBounds } = require('../shared/dockGeometry');
+const { computeDockBounds, isPointInDockZone } = require('../shared/dockGeometry');
 const { createHoverStateMachine } = require('../shared/hoverStateMachine');
 const {
   buildDockWindowOptions,
@@ -88,6 +88,10 @@ function applySettingsSideEffects(nextSettings, { updateStartup = false } = {}) 
     hoverTriggerDelayMs: nextSettings.hoverTriggerDelayMs,
     autoHideDelayMs: nextSettings.autoHideDelayMs,
   });
+
+  if (dockVisible) {
+    hoverMachine.reveal();
+  }
 
   if (updateStartup) {
     lastStartupStatus = applyStartupSetting({
@@ -253,7 +257,13 @@ function registerIpcHandlers() {
     if (!isTrustedSender(event)) {
       return { panel: activePanel };
     }
-    activePanel = normalizePanelName(rawPanel);
+    const nextPanel = normalizePanelName(rawPanel);
+    if (!dockVisible && nextPanel !== null) {
+      activePanel = null;
+      applyDockBounds(null);
+      return { panel: null };
+    }
+    activePanel = nextPanel;
     applyDockBounds(activePanel);
     return { panel: activePanel };
   });
@@ -479,6 +489,7 @@ function showDock({ manual = false } = {}) {
   clearHideTimer();
   manualOpen = Boolean(manual);
   dockVisible = true;
+  hoverMachine.reveal();
 
   assertOverlayZOrder(mainWindow);
   mainWindow.showInactive();
@@ -504,7 +515,7 @@ function hideDock({ immediate = false } = {}) {
     } else {
       hideTimer = setTimeout(() => {
         hideTimer = null;
-        if (mainWindow && !mainWindow.isDestroyed()) {
+        if (!dockVisible && mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.hide();
           applyDockBounds(null);
         }
@@ -560,12 +571,24 @@ function pollCursor() {
     return;
   }
 
+  const displayBounds = screen.getPrimaryDisplay().bounds;
+  const cursor = screen.getCursorScreenPoint();
+
+  if (manualOpen) {
+    // Once the cursor moves onto a manually opened dock (e.g., opened from the tray
+    // icon or second-instance launch), hand control back so it auto-hides when left.
+    if (isPointInDockZone(cursor, dockBounds)) {
+      manualOpen = false;
+      hoverMachine.reveal();
+    } else {
+      return;
+    }
+  }
+
   if (!shouldAcceptHoverStep({ hoverPaused, manualOpen })) {
     return;
   }
 
-  const displayBounds = screen.getPrimaryDisplay().bounds;
-  const cursor = screen.getCursorScreenPoint();
   const result = hoverMachine.step({
     cursor,
     displayBounds,
@@ -579,6 +602,8 @@ function pollCursor() {
     } else {
       hideDock({ immediate: false });
     }
+  } else if (!result.visible && hideTimer === null && mainWindow.isVisible()) {
+    hideDock({ immediate: false });
   }
 }
 
@@ -651,7 +676,7 @@ if (!hasSingleInstanceLock) {
     if (isQuitting || !mainWindow || mainWindow.isDestroyed()) {
       return;
     }
-    showDock({ manual: true });
+    showDock({ manual: false });
   });
 
   app.whenReady().then(() => {

@@ -110,6 +110,23 @@ test('reset clears active state and reports changed accurately', () => {
   assert.equal(machine.isVisible(), false);
 });
 
+test('reveal forces visible state cleanly and allows subsequent auto-hide', () => {
+  const machine = createHoverStateMachine({ autoHideDelayMs: 400 });
+  const revealed = machine.reveal();
+  assert.deepEqual(revealed, { state: 'visible', visible: true, changed: true });
+  assert.equal(Object.isFrozen(revealed), true);
+  assert.equal(machine.isVisible(), true);
+
+  // Calling reveal again while visible reports changed: false
+  assert.deepEqual(machine.reveal(), { state: 'visible', visible: true, changed: false });
+
+  // Moving cursor outside after reveal triggers hide-pending then hidden
+  const pending = machine.step({ cursor: outside, displayBounds, dockBounds, nowMs: 100 });
+  assert.deepEqual(pending, { state: 'hide-pending', visible: true, changed: true });
+  const hidden = machine.step({ cursor: outside, displayBounds, dockBounds, nowMs: 500 });
+  assert.deepEqual(hidden, { state: 'hidden', visible: false, changed: true });
+});
+
 test('invalid constructor options throw RangeError and invalid nowMs throws TypeError', () => {
   assert.throws(() => createHoverStateMachine({ hoverTriggerDelayMs: -1 }), RangeError);
   assert.throws(() => createHoverStateMachine({ autoHideDelayMs: Infinity }), RangeError);

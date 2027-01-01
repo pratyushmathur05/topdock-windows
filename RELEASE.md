@@ -6,7 +6,7 @@ First public release of **TopDock for Windows** — a lightweight, frosted-glass
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| `TopDock-0.1.0-portable.exe` | 110,561,255 bytes (~105.4 MB) | `87cd559801c555edb63a0a4f79db0d4c629767cc60cab3d65fedb51d5ffbf8d9` |
+| `TopDock-0.1.0-portable.exe` | 110,580,303 bytes (~105.5 MB) | `404c3533470af8b0268615cb216802e13468e924d38fa59b5ae2322a36d8921f` |
 | `topdock-chrome-extension-0.1.0.zip` | 5,816 bytes (~5.7 KB) | `64652d0ce46e87185291b0dd646ad9178b2932192da8f8de02f93cc61d7f289d` |
 | `SHA256SUMS.txt` | 194 bytes | Checksums for both assets |
 
@@ -47,8 +47,9 @@ Get-FileHash .\topdock-chrome-extension-0.1.0.zip -Algorithm SHA256
 
 ## Verification Summary
 
-- `78/78` automated tests passing (`npm test`)
+- `79/79` automated tests passing (`npm test`)
 - `100.00%` line, branch, and function coverage across all `12` modules in `src/shared/`
+- Includes auto-hide fix: manual/tray opens hand control back to auto-hide once hovered, `second-instance` peeks without locking open, settings updates preserve hover state, and late panel IPCs cannot re-expand a hidden dock
 - Zero native runtime addons (`dependencies`: `ws` only)
 - Built portable `.exe` smoke-tested in an isolated temporary directory with no `node_modules/` alongside it (`403` origin rejection, `hello`/`hello_ack`, `ping`/`pong`, clean exit, port `38912` released)
 

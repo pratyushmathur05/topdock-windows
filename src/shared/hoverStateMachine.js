@@ -62,6 +62,13 @@ function createHoverStateMachine(options = {}) {
     return Object.freeze({ state, visible: false, changed });
   }
 
+  function reveal() {
+    const changed = !isVisible();
+    state = 'visible';
+    pendingSince = null;
+    return Object.freeze({ state, visible: true, changed });
+  }
+
   function step({ cursor, displayBounds, dockBounds, nowMs }) {
     if (typeof nowMs !== 'number' || !Number.isFinite(nowMs)) {
       throw new TypeError(`nowMs must be a finite number, received: ${String(nowMs)}`);
@@ -118,6 +125,7 @@ function createHoverStateMachine(options = {}) {
     getState,
     isVisible,
     reset,
+    reveal,
     step,
   });
 }
