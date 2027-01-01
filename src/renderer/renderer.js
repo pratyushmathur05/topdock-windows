@@ -13,7 +13,13 @@
   const btnBluetooth = document.getElementById('btn-bluetooth');
   const btnVolume = document.getElementById('btn-volume');
   const btnBrightness = document.getElementById('btn-brightness');
+  const btnClipboard = document.getElementById('btn-clipboard');
   const btnSettings = document.getElementById('btn-settings');
+  const clipboardCount = document.getElementById('clipboard-count');
+  const btnClipboardClear = document.getElementById('btn-clipboard-clear');
+  const clipboardStatus = document.getElementById('clipboard-status');
+  const clipboardList = document.getElementById('clipboard-list');
+  const clipboardEmpty = document.getElementById('clipboard-empty');
   const controlPopover = document.getElementById('control-popover');
   const btnMute = document.getElementById('btn-mute');
   const volumeSlider = document.getElementById('volume-slider');
@@ -65,6 +71,7 @@
   const SYSTEM_REFRESH_COOLDOWN_MS = 5000;
   const cleanups = [];
   let activePanel = null;
+  let clipboardStatusTimer = null;
   let currentMuted = false;
   let wifiEnabled = false;
   let wifiSupported = null;
@@ -84,6 +91,7 @@
       panel === 'brightness' ||
       panel === 'wifi' ||
       panel === 'bluetooth' ||
+      panel === 'clipboard' ||
       panel === 'settings'
         ? panel
         : null;
@@ -99,6 +107,9 @@
     }
     if (btnBrightness) {
       btnBrightness.setAttribute('aria-expanded', activePanel === 'brightness' ? 'true' : 'false');
+    }
+    if (btnClipboard) {
+      btnClipboard.setAttribute('aria-expanded', activePanel === 'clipboard' ? 'true' : 'false');
     }
     if (btnSettings) {
       btnSettings.setAttribute('aria-expanded', activePanel === 'settings' ? 'true' : 'false');
@@ -703,6 +714,8 @@
       .then(() => {
         if (nextPanel === 'settings') {
           refreshSettings();
+        } else if (nextPanel === 'clipboard') {
+          refreshClipboardHistory();
         } else if (nextPanel === 'wifi') {
           refreshSystemState({ force: true });
           refreshWifiDetails();
@@ -846,6 +859,27 @@
 
   if (btnBrightness) {
     btnBrightness.addEventListener('click', () => togglePanel('brightness'));
+  }
+
+  if (btnClipboard) {
+    btnClipboard.addEventListener('click', () => togglePanel('clipboard'));
+  }
+
+  if (btnClipboardClear) {
+    btnClipboardClear.addEventListener('click', () => {
+      if (typeof bridge.clearClipboardHistory !== 'function') {
+        return;
+      }
+      bridge
+        .clearClipboardHistory()
+        .then((res) => {
+          if (res && Array.isArray(res.items)) {
+            renderClipboardHistory(res.items);
+          }
+          showClipboardStatus('Cleared clipboard history');
+        })
+        .catch(() => {});
+    });
   }
 
   if (btnSettings) {
@@ -1115,11 +1149,131 @@
     });
   }
 
+  function showClipboardStatus(message) {
+    if (!clipboardStatus) {
+      return;
+    }
+    if (clipboardStatusTimer !== null) {
+      clearTimeout(clipboardStatusTimer);
+      clipboardStatusTimer = null;
+    }
+    if (!message) {
+      clipboardStatus.textContent = '';
+      clipboardStatus.hidden = true;
+      return;
+    }
+    clipboardStatus.textContent = message;
+    clipboardStatus.hidden = false;
+    clipboardStatusTimer = setTimeout(() => {
+      clipboardStatusTimer = null;
+      clipboardStatus.textContent = '';
+      clipboardStatus.hidden = true;
+    }, 1800);
+  }
+
+  function renderClipboardHistory(items) {
+    if (!clipboardList || !clipboardEmpty) {
+      return;
+    }
+    const list = Array.isArray(items) ? items : [];
+    clipboardList.replaceChildren();
+
+    if (clipboardCount) {
+      clipboardCount.textContent = String(list.length);
+    }
+    if (btnClipboardClear) {
+      btnClipboardClear.disabled = list.length === 0;
+    }
+    if (list.length === 0) {
+      clipboardEmpty.hidden = false;
+      return;
+    }
+
+    clipboardEmpty.hidden = true;
+    const fragment = document.createDocumentFragment();
+
+    for (const item of list) {
+      const row = document.createElement('div');
+      row.className = 'cb-row';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'cb-copy-btn';
+      const preview =
+        typeof item.preview === 'string' && item.preview.length > 0
+          ? item.preview
+          : typeof item.text === 'string'
+            ? item.text
+            : '';
+      copyBtn.textContent = preview;
+      copyBtn.title = typeof item.text === 'string' ? item.text.slice(0, 500) : preview;
+      copyBtn.addEventListener('click', () => {
+        if (typeof bridge.copyClipboardItem !== 'function') {
+          return;
+        }
+        bridge
+          .copyClipboardItem(item.id)
+          .then((res) => {
+            if (res && res.ok) {
+              showClipboardStatus('Copied to clipboard');
+            }
+          })
+          .catch(() => {});
+      });
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'cb-remove-btn';
+      removeBtn.textContent = '×';
+      removeBtn.title = 'Remove item';
+      removeBtn.setAttribute('aria-label', 'Remove clipboard item');
+      removeBtn.addEventListener('click', () => {
+        if (typeof bridge.removeClipboardItem !== 'function') {
+          return;
+        }
+        bridge
+          .removeClipboardItem(item.id)
+          .then((res) => {
+            if (res && Array.isArray(res.items)) {
+              renderClipboardHistory(res.items);
+            }
+          })
+          .catch(() => {});
+      });
+
+      row.append(copyBtn, removeBtn);
+      fragment.appendChild(row);
+    }
+
+    clipboardList.appendChild(fragment);
+  }
+
+  function refreshClipboardHistory() {
+    if (typeof bridge.getClipboardHistory !== 'function') {
+      return;
+    }
+    bridge
+      .getClipboardHistory()
+      .then(renderClipboardHistory)
+      .catch(() => {
+        renderClipboardHistory([]);
+      });
+  }
+
+  if (typeof bridge.onClipboardUpdate === 'function') {
+    cleanups.push(bridge.onClipboardUpdate(renderClipboardHistory));
+  }
+
+  refreshClipboardHistory();
   refreshSettings();
   refreshSystemState({ force: true });
 
   window.addEventListener('beforeunload', () => {
     clearThrottleTimers();
+    if (clipboardStatusTimer !== null) {
+      clearTimeout(clipboardStatusTimer);
+      clipboardStatusTimer = null;
+    }
     for (const unsubscribe of cleanups) {
       if (typeof unsubscribe === 'function') {
         unsubscribe();

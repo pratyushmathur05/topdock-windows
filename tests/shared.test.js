@@ -88,6 +88,7 @@ test('shared constants match architecture invariants and are frozen', () => {
     BRIGHTNESS: 'brightness',
     WIFI: 'wifi',
     BLUETOOTH: 'bluetooth',
+    CLIPBOARD: 'clipboard',
     SETTINGS: 'settings',
   });
   assert.equal(Object.isFrozen(constants.CONTROL_PANELS), true);
@@ -98,6 +99,10 @@ test('shared constants match architecture invariants and are frozen', () => {
   assert.equal(Object.isFrozen(constants.RADIO_KINDS), true);
   assert.equal(constants.MAX_WIFI_NETWORKS, 25);
   assert.equal(constants.MAX_BLUETOOTH_DEVICES, 30);
+  assert.equal(constants.MAX_CLIPBOARD_ITEMS, 25);
+  assert.equal(constants.MAX_CLIPBOARD_TEXT_LENGTH, 5000);
+  assert.equal(constants.CLIPBOARD_PREVIEW_MAX_LENGTH, 160);
+  assert.equal(constants.CLIPBOARD_POLL_INTERVAL_MS, 750);
   assert.deepEqual(constants.MS_SETTINGS_URLS, {
     WIFI: 'ms-settings:network-wifi',
     BLUETOOTH: 'ms-settings:bluetooth',
@@ -131,6 +136,11 @@ test('shared constants match architecture invariants and are frozen', () => {
     SETTINGS_GET: 'settings:get',
     SETTINGS_UPDATE: 'settings:update',
     SETTINGS_RESET: 'settings:reset',
+    CLIPBOARD_GET_HISTORY: 'clipboard:get-history',
+    CLIPBOARD_COPY_ITEM: 'clipboard:copy-item',
+    CLIPBOARD_REMOVE_ITEM: 'clipboard:remove-item',
+    CLIPBOARD_CLEAR: 'clipboard:clear',
+    CLIPBOARD_UPDATE: 'clipboard:update',
   });
   assert.equal(Object.isFrozen(constants.IPC_CHANNELS), true);
 

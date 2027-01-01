@@ -29,8 +29,13 @@ const SYSTEM_OPEN_SETTINGS_PAGE_CHANNEL = 'system:open-settings-page';
 const SETTINGS_GET_CHANNEL = 'settings:get';
 const SETTINGS_UPDATE_CHANNEL = 'settings:update';
 const SETTINGS_RESET_CHANNEL = 'settings:reset';
+const CLIPBOARD_GET_HISTORY_CHANNEL = 'clipboard:get-history';
+const CLIPBOARD_COPY_ITEM_CHANNEL = 'clipboard:copy-item';
+const CLIPBOARD_REMOVE_ITEM_CHANNEL = 'clipboard:remove-item';
+const CLIPBOARD_CLEAR_CHANNEL = 'clipboard:clear';
+const CLIPBOARD_UPDATE_CHANNEL = 'clipboard:update';
 const ALLOWED_MEDIA_COMMANDS = new Set(['play_pause', 'next', 'previous']);
-const ALLOWED_PANELS = new Set(['volume', 'brightness', 'wifi', 'bluetooth', 'settings']);
+const ALLOWED_PANELS = new Set(['volume', 'brightness', 'wifi', 'bluetooth', 'clipboard', 'settings']);
 const ALLOWED_SETTINGS_PAGES = new Set(['wifi', 'bluetooth']);
 const ALLOWED_SETTING_KEYS = [
   'glassOpacity',
@@ -204,6 +209,43 @@ function resetSettings() {
   return ipcRenderer.invoke(SETTINGS_RESET_CHANNEL);
 }
 
+function getClipboardHistory() {
+  return ipcRenderer.invoke(CLIPBOARD_GET_HISTORY_CHANNEL);
+}
+
+function onClipboardUpdate(callback) {
+  if (typeof callback !== 'function') {
+    throw new TypeError('onClipboardUpdate callback must be a function');
+  }
+
+  const listener = (_event, items) => {
+    callback(items);
+  };
+
+  ipcRenderer.on(CLIPBOARD_UPDATE_CHANNEL, listener);
+  return () => {
+    ipcRenderer.removeListener(CLIPBOARD_UPDATE_CHANNEL, listener);
+  };
+}
+
+function copyClipboardItem(id) {
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) {
+    return Promise.resolve({ ok: false, error: 'invalid_id' });
+  }
+  return ipcRenderer.invoke(CLIPBOARD_COPY_ITEM_CHANNEL, id);
+}
+
+function removeClipboardItem(id) {
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) {
+    return Promise.resolve({ ok: false, error: 'invalid_id' });
+  }
+  return ipcRenderer.invoke(CLIPBOARD_REMOVE_ITEM_CHANNEL, id);
+}
+
+function clearClipboardHistory() {
+  return ipcRenderer.invoke(CLIPBOARD_CLEAR_CHANNEL);
+}
+
 contextBridge.exposeInMainWorld(
   'topdock',
   Object.freeze({
@@ -231,5 +273,10 @@ contextBridge.exposeInMainWorld(
     getSettings,
     updateSettings,
     resetSettings,
+    getClipboardHistory,
+    onClipboardUpdate,
+    copyClipboardItem,
+    removeClipboardItem,
+    clearClipboardHistory,
   })
 );

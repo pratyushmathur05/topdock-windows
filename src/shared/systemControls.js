@@ -254,7 +254,11 @@ function getPopoverDockHeight(
   if (normalized === CONTROL_PANELS.SETTINGS) {
     return baseHeight + settingsExtraHeight;
   }
-  if (normalized === CONTROL_PANELS.WIFI || normalized === CONTROL_PANELS.BLUETOOTH) {
+  if (
+    normalized === CONTROL_PANELS.WIFI ||
+    normalized === CONTROL_PANELS.BLUETOOTH ||
+    normalized === CONTROL_PANELS.CLIPBOARD
+  ) {
     return baseHeight + listExtraHeight;
   }
   return normalized !== null ? baseHeight + extraHeight : baseHeight;

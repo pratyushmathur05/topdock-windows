@@ -1,9 +1,10 @@
 'use strict';
 
 const path = require('node:path');
-const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, screen, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, screen, shell } = require('electron');
 const {
   APP_NAME,
+  CLIPBOARD_POLL_INTERVAL_MS,
   DEFAULT_CURSOR_POLL_INTERVAL_MS,
   DEFAULT_SETTINGS,
   DOCK_SLIDE_ANIMATION_MS,
@@ -34,6 +35,7 @@ const {
   getPopoverDockHeight,
 } = require('../shared/systemControls');
 const { resolveMsSettingsUrl } = require('../shared/networkPanels');
+const { createClipboardHistory } = require('../shared/clipboardHistory');
 const { mergeSettings } = require('../shared/settingsSchema');
 const { createBridgeServer } = require('./bridgeServer');
 const { createSystemControlsService } = require('./systemControlsService');
@@ -54,7 +56,9 @@ let bridgeServer = null;
 let settingsStore = null;
 let dockBounds = null;
 let pollTimer = null;
+let clipboardPollTimer = null;
 let hideTimer = null;
+let lastClipboardText = '';
 let dockVisible = false;
 let hoverPaused = false;
 let manualOpen = false;
@@ -74,6 +78,7 @@ let hoverMachine = createHoverStateMachine({
   autoHideDelayMs: currentSettings.autoHideDelayMs,
 });
 const systemControls = createSystemControlsService();
+const clipboardHistory = createClipboardHistory();
 
 function buildSettingsResponse(settings, startupStatus, saved = true) {
   return Object.freeze({
@@ -114,7 +119,44 @@ function stopPolling() {
     clearInterval(pollTimer);
     pollTimer = null;
   }
+  if (clipboardPollTimer !== null) {
+    clearInterval(clipboardPollTimer);
+    clipboardPollTimer = null;
+  }
   clearHideTimer();
+}
+
+function publishClipboardHistory(items = clipboardHistory.getItems()) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send(IPC_CHANNELS.CLIPBOARD_UPDATE, items);
+  }
+}
+
+function pollClipboard() {
+  let currentText;
+  try {
+    currentText = clipboard.readText();
+  } catch {
+    return;
+  }
+
+  if (typeof currentText !== 'string' || currentText === lastClipboardText) {
+    return;
+  }
+
+  lastClipboardText = currentText;
+  const result = clipboardHistory.add(currentText);
+  if (result.changed) {
+    publishClipboardHistory(result.items);
+  }
+}
+
+function startClipboardPolling() {
+  if (clipboardPollTimer !== null) {
+    return;
+  }
+  pollClipboard();
+  clipboardPollTimer = setInterval(pollClipboard, CLIPBOARD_POLL_INTERVAL_MS);
 }
 
 function destroyTray() {
@@ -402,6 +444,56 @@ function registerIpcHandlers() {
     return buildSettingsResponse(currentSettings, lastStartupStatus, saveResult.ok);
   });
 
+  ipcMain.handle(IPC_CHANNELS.CLIPBOARD_GET_HISTORY, (event) => {
+    if (!isTrustedSender(event)) {
+      return Object.freeze([]);
+    }
+    return clipboardHistory.getItems();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CLIPBOARD_COPY_ITEM, (event, id) => {
+    if (!isTrustedSender(event)) {
+      return { ok: false, error: 'untrusted_sender' };
+    }
+    const item = clipboardHistory.getById(id);
+    if (!item) {
+      return { ok: false, error: 'not_found' };
+    }
+    try {
+      clipboard.writeText(item.text);
+      lastClipboardText = item.text;
+      const result = clipboardHistory.add(item.text);
+      if (result.changed) {
+        publishClipboardHistory(result.items);
+      }
+      return { ok: true, id: item.id };
+    } catch (err) {
+      return { ok: false, error: err.message || 'copy_failed' };
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CLIPBOARD_REMOVE_ITEM, (event, id) => {
+    if (!isTrustedSender(event)) {
+      return { ok: false, items: Object.freeze([]) };
+    }
+    const result = clipboardHistory.remove(id);
+    if (result.removed) {
+      publishClipboardHistory(result.items);
+    }
+    return { ok: true, removed: result.removed, items: result.items };
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CLIPBOARD_CLEAR, (event) => {
+    if (!isTrustedSender(event)) {
+      return { ok: false, items: Object.freeze([]) };
+    }
+    const result = clipboardHistory.clear();
+    if (result.cleared) {
+      publishClipboardHistory(result.items);
+    }
+    return { ok: true, cleared: result.cleared, items: result.items };
+  });
+
   ipcHandlersRegistered = true;
 }
 
@@ -428,6 +520,10 @@ function removeIpcHandlers() {
   ipcMain.removeHandler(IPC_CHANNELS.SETTINGS_GET);
   ipcMain.removeHandler(IPC_CHANNELS.SETTINGS_UPDATE);
   ipcMain.removeHandler(IPC_CHANNELS.SETTINGS_RESET);
+  ipcMain.removeHandler(IPC_CHANNELS.CLIPBOARD_GET_HISTORY);
+  ipcMain.removeHandler(IPC_CHANNELS.CLIPBOARD_COPY_ITEM);
+  ipcMain.removeHandler(IPC_CHANNELS.CLIPBOARD_REMOVE_ITEM);
+  ipcMain.removeHandler(IPC_CHANNELS.CLIPBOARD_CLEAR);
   ipcHandlersRegistered = false;
 }
 
@@ -649,6 +745,7 @@ function createDockWindow() {
   win.webContents.once('did-finish-load', () => {
     win.webContents.send(IPC_CHANNELS.DOCK_VISIBILITY, { visible: false });
     startPolling();
+    startClipboardPolling();
   });
 
   win.once('closed', () => {

@@ -1,6 +1,6 @@
 {
   "name": "topdock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "TopDock for Windows — floating macOS-inspired desktop dock with Chrome tab switcher and Spotify Web controls",
   "main": "src/main/index.js",

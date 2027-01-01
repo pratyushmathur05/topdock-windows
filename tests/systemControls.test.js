@@ -106,6 +106,7 @@ test('normalizePanelName and getPopoverDockHeight handle valid and invalid panel
   assert.equal(normalizePanelName('brightness'), 'brightness');
   assert.equal(normalizePanelName('wifi'), 'wifi');
   assert.equal(normalizePanelName('bluetooth'), 'bluetooth');
+  assert.equal(normalizePanelName('clipboard'), 'clipboard');
   assert.equal(normalizePanelName('settings'), 'settings');
   for (const invalid of [null, undefined, 'audio', '', 123]) {
     assert.equal(normalizePanelName(invalid), null);
@@ -116,10 +117,12 @@ test('normalizePanelName and getPopoverDockHeight handle valid and invalid panel
   assert.equal(getPopoverDockHeight('brightness'), 168);
   assert.equal(getPopoverDockHeight('wifi'), 320);
   assert.equal(getPopoverDockHeight('bluetooth'), 320);
+  assert.equal(getPopoverDockHeight('clipboard'), 320);
   assert.equal(getPopoverDockHeight('settings'), 296);
   assert.equal(getPopoverDockHeight('audio', 90, 50, 120, 200), 90);
   assert.equal(getPopoverDockHeight('volume', 90, 50, 120, 200), 140);
   assert.equal(getPopoverDockHeight('settings', 90, 50, 120, 200), 210);
   assert.equal(getPopoverDockHeight('wifi', 90, 50, 120, 200), 290);
   assert.equal(getPopoverDockHeight('bluetooth', 90, 50, 120, 200), 290);
+  assert.equal(getPopoverDockHeight('clipboard', 90, 50, 120, 200), 290);
 });

@@ -76,6 +76,7 @@ const CONTROL_PANELS = Object.freeze({
   BRIGHTNESS: 'brightness',
   WIFI: 'wifi',
   BLUETOOTH: 'bluetooth',
+  CLIPBOARD: 'clipboard',
   SETTINGS: 'settings',
 });
 const RADIO_KINDS = Object.freeze({
@@ -84,6 +85,10 @@ const RADIO_KINDS = Object.freeze({
 });
 const MAX_WIFI_NETWORKS = 25;
 const MAX_BLUETOOTH_DEVICES = 30;
+const MAX_CLIPBOARD_ITEMS = 25;
+const MAX_CLIPBOARD_TEXT_LENGTH = 5000;
+const CLIPBOARD_PREVIEW_MAX_LENGTH = 160;
+const CLIPBOARD_POLL_INTERVAL_MS = 750;
 const MS_SETTINGS_URLS = Object.freeze({
   WIFI: 'ms-settings:network-wifi',
   BLUETOOTH: 'ms-settings:bluetooth',
@@ -116,6 +121,11 @@ const IPC_CHANNELS = Object.freeze({
   SETTINGS_GET: 'settings:get',
   SETTINGS_UPDATE: 'settings:update',
   SETTINGS_RESET: 'settings:reset',
+  CLIPBOARD_GET_HISTORY: 'clipboard:get-history',
+  CLIPBOARD_COPY_ITEM: 'clipboard:copy-item',
+  CLIPBOARD_REMOVE_ITEM: 'clipboard:remove-item',
+  CLIPBOARD_CLEAR: 'clipboard:clear',
+  CLIPBOARD_UPDATE: 'clipboard:update',
 });
 
 const CONSTANTS = Object.freeze({
@@ -169,6 +179,10 @@ const CONSTANTS = Object.freeze({
   RADIO_KINDS,
   MAX_WIFI_NETWORKS,
   MAX_BLUETOOTH_DEVICES,
+  MAX_CLIPBOARD_ITEMS,
+  MAX_CLIPBOARD_TEXT_LENGTH,
+  CLIPBOARD_PREVIEW_MAX_LENGTH,
+  CLIPBOARD_POLL_INTERVAL_MS,
   MS_SETTINGS_URLS,
   OVERLAY_LEVEL,
   TRAY_TOOLTIP_ACTIVE,

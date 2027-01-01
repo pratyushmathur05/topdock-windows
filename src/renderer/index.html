@@ -148,8 +148,25 @@
 
         <span class="dock-divider" aria-hidden="true"></span>
 
-        <!-- 4. Settings (right; Task 9) -->
-        <section class="dock-section settings-section" aria-label="Settings">
+        <!-- 4. Clipboard & Settings (right) -->
+        <section class="dock-section settings-section" aria-label="Utilities and settings">
+          <button
+            type="button"
+            id="btn-clipboard"
+            class="dock-icon-btn"
+            aria-label="Clipboard"
+            aria-expanded="false"
+            aria-controls="control-popover"
+            title="Clipboard"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="4.5" width="12" height="16" rx="2" />
+              <path d="M9.5 4.5a2.5 2.5 0 0 1 5 0" />
+              <line x1="9" y1="10.5" x2="15" y2="10.5" />
+              <line x1="9" y1="14" x2="15" y2="14" />
+            </svg>
+          </button>
+
           <button
             type="button"
             id="btn-settings"
@@ -324,6 +341,30 @@
               id="btn-bt-settings"
               class="ql-footer-btn"
             >Pair / Manage devices</button>
+          </div>
+        </div>
+
+        <div class="popover-panel popover-quicklist popover-clipboard" data-panel-content="clipboard">
+          <div class="ql-header">
+            <span class="ql-title">Clipboard</span>
+            <div class="ql-header-actions">
+              <span id="clipboard-count" class="cb-count">0</span>
+              <button
+                type="button"
+                id="btn-clipboard-clear"
+                class="settings-reset-btn"
+                disabled
+              >Clear</button>
+            </div>
+          </div>
+
+          <div id="clipboard-status" class="ql-status" hidden></div>
+
+          <div class="ql-body">
+            <div id="clipboard-list" class="ql-list"></div>
+            <div id="clipboard-empty" class="ql-empty">
+              No copied text yet — copy something to see it here.
+            </div>
           </div>
         </div>
 

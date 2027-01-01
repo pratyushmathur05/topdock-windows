@@ -4,8 +4,8 @@ A lightweight, floating, macOS-inspired top-edge dock and Dynamic Island for Win
 
 ## Download & Run (One-Click)
 
-1. Go to the **GitHub Releases** page and download **`TopDock-0.1.0-portable.exe`** (Windows 10/11 x64).
-2. Double-click **`TopDock-0.1.0-portable.exe`** to launch.
+1. Go to the **GitHub Releases** page and download **`TopDock-0.2.0-portable.exe`** (Windows 10/11 x64).
+2. Double-click **`TopDock-0.2.0-portable.exe`** to launch.
    - No installer, no Node.js, no npm, and no Administrator/UAC prompt required.
    - TopDock starts invisibly in the Windows System Tray with tooltip `TopDock — Active`.
    - Move your cursor to the **top 4px edge** of your primary display (and hold ~150ms) to slide TopDock down — including over F11 fullscreen apps like Chrome and VS Code.
@@ -17,7 +17,7 @@ TopDock works standalone for Volume, Brightness, Wi-Fi, Bluetooth, and Settings.
 
 1. Get the extension folder either way:
    - **Built-in (easiest):** Right-click the TopDock tray icon → **`Setup Chrome Extension...`** (copies the extension into a permanent folder in your user data directory and opens it in File Explorer).
-   - **Manual:** Download and extract **`topdock-chrome-extension-0.1.0.zip`** from GitHub Releases.
+   - **Manual:** Download and extract **`topdock-chrome-extension-0.2.0.zip`** from GitHub Releases.
 2. Open Chrome and navigate to **`chrome://extensions`**, then enable **Developer mode** (top-right toggle).
 3. Click **Load unpacked** and select the extracted `chrome-extension` folder.
 
@@ -70,7 +70,7 @@ npm run build:release
 ```
 
 - `npm run test:coverage` enforces **100.00%** line, branch, and function coverage across all logic modules in `src/shared/`.
-- `npm run build:release` builds `release/TopDock-0.1.0-portable.exe`, `release/topdock-chrome-extension-0.1.0.zip`, and `release/SHA256SUMS.txt`.
+- `npm run build:release` builds `release/TopDock-0.2.0-portable.exe`, `release/topdock-chrome-extension-0.2.0.zip`, and `release/SHA256SUMS.txt`.
 
 ## Roadmap
 
