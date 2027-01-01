@@ -1,10 +1,17 @@
 # TopDock for Windows
 
+[![Download v0.2.0](https://img.shields.io/badge/Download-TopDock%20v0.2.0%20(.exe)-3a86ff?style=for-the-badge)](https://github.com/pratyushmathur05/topdock-windows/releases/latest/download/TopDock-0.2.0-portable.exe)
+[![All Releases](https://img.shields.io/badge/Releases-Latest-181717?style=for-the-badge)](https://github.com/pratyushmathur05/topdock-windows/releases/latest)
+
 A lightweight, floating, macOS-inspired top-edge dock and Dynamic Island for Windows 10/11 — built with **Electron + `ws`** and a minimal Manifest V3 companion Chrome extension. Zero native C++/Rust addons, zero Node.js required for end users, and zero modification to the native Windows taskbar.
 
 ## Download & Run (One-Click)
 
-1. Go to the **GitHub Releases** page and download **`TopDock-0.2.0-portable.exe`** (Windows 10/11 x64).
+- **Direct Windows download (x64):** [Download `TopDock-0.2.0-portable.exe`](https://github.com/pratyushmathur05/topdock-windows/releases/latest/download/TopDock-0.2.0-portable.exe)
+- **Direct Chrome Extension zip:** [Download `topdock-chrome-extension-0.2.0.zip`](https://github.com/pratyushmathur05/topdock-windows/releases/latest/download/topdock-chrome-extension-0.2.0.zip)
+- **All releases & SHA-256 checksums:** [GitHub Releases](https://github.com/pratyushmathur05/topdock-windows/releases/latest)
+
+1. Click **`TopDock-0.2.0-portable.exe`** above to download (Windows 10/11 x64).
 2. Double-click **`TopDock-0.2.0-portable.exe`** to launch.
    - No installer, no Node.js, no npm, and no Administrator/UAC prompt required.
    - TopDock starts invisibly in the Windows System Tray with tooltip `TopDock — Active`.
@@ -32,7 +39,9 @@ Right-click the TopDock tray icon to confirm it reads **`Chrome Bridge: Connecte
 - **Control Hub** powered strictly by built-in Windows APIs (inline ASAR-safe PowerShell `-EncodedCommand` — zero external `.ps1` files, zero admin/UAC):
   - **Volume & Mute** (Windows Core Audio `IAudioEndpointVolume`)
   - **Screen Brightness** (`root/WMI` `WmiMonitorBrightness`, gracefully disabled on unsupported external monitors)
-  - **Wi-Fi & Bluetooth toggles** (WinRT `Windows.Devices.Radios.Radio`)
+  - **Wi-Fi Quick Settings popover** (WinRT toggle, connected network + signal %, nearby networks list, connect/disconnect, and `ms-settings:` link)
+  - **Bluetooth Quick Settings popover** (WinRT toggle, connected & paired devices with battery % when exposed, and `ms-settings:` link)
+- **Clipboard History popover** (in-memory only — up to 25 deduplicated snippets, one-click copy back, remove, and clear).
 - **Dock Settings popover** with live Glass Opacity preview, Hover Delay, Auto-Hide Delay, Launch at Windows startup toggle, Reset Defaults, and atomic corruption-proof persistence to `userData/settings.json`.
 
 ## Privacy & Security
@@ -87,6 +96,8 @@ npm run build:release
 | Task 9 | Settings Panel & Local JSON Persistence | Complete |
 | Task 10 | Safe Full-System QA & Pre-Release Security Audit | Complete |
 | Task 11 | One-Click Portable `.exe` Build, Extension Zip & Release Docs | Complete |
+| Task 12 | Wi-Fi & Bluetooth Quick Settings Popovers | Complete |
+| v0.2.0 | Clipboard History Popover & Auto-Hide Reliability Fix | Complete |
 
 ## License
 
